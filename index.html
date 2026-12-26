@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sundara Clinical AI Command</title>
+<style>
+:root{
+  --bg:#07111f; --panel:#0d1b2e; --panel2:#10243a; --line:#203852;
+  --text:#eaf2fb; --muted:#8fa5ba; --cyan:#48c7ff; --green:#36d399;
+  --amber:#ffbd59; --red:#ff6b7a; --purple:#a98bff; --shadow:0 18px 50px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 80% -10%,#17385c 0,#07111f 38%,#050b14 100%);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;background:rgba(7,17,31,.94);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column}
+.brand{display:flex;gap:11px;align-items:center;margin:3px 7px 25px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),#6f8cff);display:grid;place-items:center;color:#03101c;font-weight:900;box-shadow:0 0 30px rgba(72,199,255,.25)}
+.brand strong{display:block;font-size:15px}.brand span{font-size:11px;color:var(--muted)}
+.nav{display:grid;gap:7px}.nav button{border:1px solid transparent;background:transparent;color:#a8bbce;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:10px}
+.nav button:hover,.nav button.active{background:#10243a;border-color:#1e3b56;color:#fff}
+.nav button.active{box-shadow:inset 3px 0 var(--cyan)}
+.status{margin-top:auto;border:1px solid #21405d;background:#0b1b2d;border-radius:14px;padding:13px}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:7px;box-shadow:0 0 10px var(--green)}
+.status small{display:block;color:var(--muted);margin-top:7px;line-height:1.4}
+.main{min-width:0}
+.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:rgba(7,17,31,.72);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+.topbar .crumb{color:var(--muted);font-size:12px}.topbar .crumb b{color:#fff}
+.live{display:flex;align-items:center;gap:12px}.pill{border:1px solid #23425c;background:#0c1c2e;padding:7px 10px;border-radius:999px;color:#b9cada;font-size:12px}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green)}
+.page{padding:25px 28px 40px;max-width:1550px;margin:auto}
+.hero{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:20px}
+h1{font-size:27px;margin:0 0 7px;letter-spacing:-.5px}.subtitle{color:var(--muted);max-width:760px;line-height:1.5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid #29445d;background:#102238;color:#eaf2fb;border-radius:9px;padding:9px 12px;transition:.15s}
+.btn:hover{transform:translateY(-1px);border-color:#3a6284;background:#142b43}
+.btn.primary{background:linear-gradient(135deg,#1a8bc1,#3d74e8);border-color:#4caee8;color:#fff;box-shadow:0 8px 24px rgba(46,148,213,.22)}
+.btn.danger{background:#2a1520;border-color:#5a2938;color:#ffb1ba}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}
+.card{background:linear-gradient(180deg,rgba(16,36,58,.9),rgba(10,25,42,.9));border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.kpi{padding:16px}.kpi .label{color:var(--muted);font-size:12px}.kpi .value{font-size:27px;font-weight:800;margin:6px 0 2px}.kpi .meta{font-size:11px;color:#7590a8}.trend{font-size:11px;color:var(--green)}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,.8fr);gap:16px}
+.card-head{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card-head h2{font-size:14px;margin:0}.muted{color:var(--muted)}
+.queue{overflow:hidden}.queue-controls{display:flex;gap:7px}.queue-controls button{font-size:11px;padding:6px 9px}
+table{width:100%;border-collapse:collapse}th,td{padding:12px 13px;border-bottom:1px solid #183049;text-align:left;white-space:nowrap}th{color:#7891a8;font-size:10px;text-transform:uppercase;letter-spacing:.08em}td{font-size:12px}tr.patient{cursor:pointer}tr.patient:hover{background:#0f2942}tr.selected{background:#102f49;box-shadow:inset 3px 0 var(--cyan)}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 7px;font-size:10px;font-weight:700}
+.high{background:#3a1720;color:#ff9daa}.med{background:#3b2b11;color:#ffd37c}.low{background:#103326;color:#73e4b4}.info{background:#102b40;color:#82d7ff}
+.conf{min-width:70px}.bar{height:5px;background:#1a3047;border-radius:9px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--cyan);border-radius:9px}
+.rationale{color:#b8cadb;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+.panel-body{padding:15px 17px}.stack{display:grid;gap:12px}
+.resource{display:grid;gap:8px}.resource .row{display:flex;justify-content:space-between;font-size:12px}.resource .row b{color:#fff}.meter{height:8px;background:#172b40;border-radius:10px;overflow:hidden}.meter i{display:block;height:100%;border-radius:10px}
+.alert{border:1px solid #5c3d18;background:#241b0e;border-radius:10px;padding:11px;color:#e9c989;line-height:1.4;font-size:12px}
+.forecast{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.forecast div{padding:10px;border:1px solid #203b55;border-radius:10px;background:#0a192a}.forecast b{display:block;font-size:18px;margin-top:3px}.forecast small{color:var(--muted)}
+.section{margin-top:16px}.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.timecard{padding:14px;border:1px solid #1f3b56;background:#0c1d30;border-radius:12px}.timecard.active{border-color:#3caee4;box-shadow:0 0 0 1px #3caee4 inset}.timecard b{font-size:15px}.timecard p{color:var(--muted);font-size:11px;line-height:1.45;margin:7px 0 0}
+.tabs{display:flex;gap:6px}.tab{padding:7px 10px;border-radius:8px;border:1px solid transparent;background:transparent;color:#8fa5ba}.tab.active{background:#122b44;border-color:#244765;color:#fff}
+.view{display:none}.view.active{display:block}
+.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.field label{display:block;color:#8fa5ba;font-size:10px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;background:#081728;border:1px solid #29445d;color:#fff;border-radius:8px;padding:9px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(72,199,255,.1)}.field small{color:#647e96;font-size:10px}.form-actions{display:flex;gap:8px;margin-top:13px}
+.result{margin-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.scorebox{padding:15px;border:1px solid #22415d;border-radius:12px;background:#0a1b2d}.score{font-size:34px;font-weight:900}.reason-list{display:grid;gap:7px;margin-top:10px}.reason{display:flex;justify-content:space-between;padding:8px 9px;border:1px solid #1e3851;border-radius:8px;background:#0b1b2c;font-size:11px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;place-items:center;z-index:20;padding:18px}.modal.show{display:grid}.modalbox{width:min(560px,100%);background:#0c1c2e;border:1px solid #2a4964;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}.modalhead{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.modalbody{padding:18px}.modalfoot{padding:13px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;right:22px;bottom:22px;background:#10263d;border:1px solid #315472;color:#eaf2fb;border-radius:10px;padding:11px 13px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:30;font-size:12px}.toast.show{opacity:1;transform:none}
+.detail{position:fixed;right:0;top:0;height:100vh;width:min(470px,94vw);background:#091827;border-left:1px solid #2a4964;z-index:15;transform:translateX(100%);transition:.25s;box-shadow:-20px 0 60px rgba(0,0,0,.35);overflow:auto}.detail.show{transform:none}.detailhead{padding:17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.detailbody{padding:17px}.metricgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{padding:10px;border:1px solid #1d374f;border-radius:9px;background:#0c1d2f}.metric small{color:var(--muted);display:block}.metric b{font-size:15px}
+.audit{display:grid;gap:8px}.audititem{border-left:2px solid #2e9bd1;padding:9px 10px;background:#0b1b2c;border-radius:0 8px 8px 0}.audititem small{color:#6f8ba3}
+.footer-note{color:#617b92;font-size:10px;line-height:1.5;margin-top:15px}
+@media(max-width:1050px){.app{grid-template-columns:78px 1fr}.sidebar{padding:15px 9px}.brand div:last-child,.nav span,.status{display:none}.brand{justify-content:center}.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.app{display:block}.sidebar{position:relative;height:auto;display:block}.brand{justify-content:flex-start}.nav{grid-template-columns:repeat(3,1fr)}.nav button{justify-content:center}.topbar{padding:0 15px}.page{padding:18px 13px}.hero{display:block}.actions{justify-content:flex-start;margin-top:12px}.kpis{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.timeline,.forecast,.result{grid-template-columns:1fr}th:nth-child(4),td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">S</div><div><strong>SUNDARA</strong><span>Clinical AI Command</span></div></div>
+  <nav class="nav">
+    <button class="navbtn active" data-view="overview">◉ <span>Command Center</span></button>
+    <button class="navbtn" data-view="judge">✦ <span>Judge Input</span></button>
+    <button class="navbtn" data-view="resources">▣ <span>Resources</span></button>
+    <button class="navbtn" data-view="governance">✓ <span>Governance</span></button>
+    <button class="navbtn" data-view="model">◇ <span>Model Card</span></button>
+  </nav>
+  <div class="status"><span class="dot"></span><b>Simulation Online</b><small>Standalone hackathon MVP<br>All patient data is synthetic.</small></div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="crumb">Sundara Health Alliance / <b id="crumb">Command Center</b></div>
+  <div class="live"><span class="pill" id="scenarioPill">Scenario: Compounding Night</span><span class="live-dot"></span><span class="muted">LIVE SIMULATION</span></div>
+</header>
+
+<div class="page">
+<section id="overview" class="view active">
+  <div class="hero">
+    <div><h1>Clinical Command Center</h1><div class="subtitle">Network-wide decision support for patient deterioration, scarce resources and uncertainty — with a clinician in the loop.</div></div>
+    <div class="actions">
+      <button class="btn ghost" id="resetBtn">↻ Reset simulation</button>
+      <button class="btn primary" id="nextEventBtn">Advance scenario →</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="card kpi"><div class="label">ED WAIT</div><div class="value">51 min</div><div class="meta">baseline · target is to reduce avoidable delay</div></div>
+    <div class="card kpi"><div class="label">DELAYED CRITICAL</div><div class="value">16%</div><div class="meta">identified after avoidable delay</div></div>
+    <div class="card kpi"><div class="label">ICU OCCUPANCY</div><div class="value">93%</div><div class="meta">network pressure · high</div></div>
+    <div class="card kpi"><div class="label">REACHABLE NIGHT STAFF</div><div class="value">76%</div><div class="meta">24% unavailable during transit strike</div></div>
+  </div>
+
+  <div class="card" style="padding:12px;margin-bottom:16px">
+    <div class="timeline">
+      <button class="timecard active" data-time="0"><b>T+0 · Initial surge</b><p>84 casualties arrive across 4 hospitals. AI ranks current deterioration risk and shows confidence.</p></button>
+      <button class="timecard" data-time="8"><b>T+8 · Evidence gap</b><p>Two near-identical acuity cases appear. One has complete history; one is new/unknown.</p></button>
+      <button class="timecard" data-time="14"><b>T+14 · Human override</b><p>Charge nurse disagrees with the top recommendation. Override is recorded with reason and audit trail.</p></button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card queue">
+      <div class="card-head"><div><h2>Network Priority Queue</h2><div class="muted" style="font-size:11px;margin-top:4px">Decision support · not an autonomous triage decision</div></div>
+        <div class="queue-controls"><button class="btn active" id="sortRisk">Risk</button><button class="btn" id="sortConf">Confidence</button></div>
+      </div>
+      <div style="overflow:auto">
+      <table><thead><tr><th>Patient</th><th>Hospital</th><th>Risk</th><th>Confidence</th><th>Clinical rationale</th></tr></thead>
+      <tbody id="queueBody"></tbody></table>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div><h2>Resource Pressure</h2><div class="muted" style="font-size:11px;margin-top:4px">Forecast horizon · next 30–120 min</div></div><button class="btn" id="forecastBtn">Refresh forecast</button></div>
+        <div class="panel-body stack">
+          <div class="resource"><div class="row"><span>ICU beds</span><b id="icuTxt">93% occupied</b></div><div class="meter"><i id="icuBar" style="width:93%;background:var(--red)"></i></div></div>
+          <div class="resource"><div class="row"><span>Reachable night staff</span><b>76%</b></div><div class="meter"><i style="width:76%;background:var(--amber)"></i></div></div>
+          <div class="forecast">
+            <div><small>+30 min</small><b id="f30">8</b><small>ICU demand</small></div>
+            <div><small>+60 min</small><b id="f60">11</b><small>ICU demand</small></div>
+            <div><small>+120 min</small><b id="f120">14</b><small>ICU demand</small></div>
+          </div>
+          <div class="alert">⚠ Forecast uses the current synthetic queue and scenario constraints. It is a planning signal, not a clinical order.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Decision Safety</h2><span class="badge info">Human-in-loop</span></div>
+        <div class="panel-body">
+          <div class="stack">
+            <div><b>Confidence-aware</b><div class="muted" style="font-size:11px">Low-confidence cases are flagged instead of forced into false precision.</div></div>
+            <div><b>Explainable</b><div class="muted" style="font-size:11px">One-line rationale and contributing factors are visible.</div></div>
+            <div><b>Auditable</b><div class="muted" style="font-size:11px">Clinician overrides preserve the original AI recommendation.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="judge" class="view">
+  <div class="hero"><div><h1>Judge Input · Synthetic Patient</h1><div class="subtitle">Enter a synthetic record and run the embedded trained model. The interface makes the click state and result explicit.</div></div></div>
+  <div class="card">
+    <div class="card-head"><div><h2>Patient Assessment</h2><div class="muted" style="font-size:11px;margin-top:4px">No real patient data · for hackathon demonstration only</div></div><button class="btn" id="loadStress">Load stress-test example</button></div>
+    <div class="panel-body">
+      <div class="formgrid" id="patientForm"></div>
+      <div class="form-actions"><button class="btn primary" id="analyzeBtn">▶ Analyze patient</button><button class="btn" id="clearForm">Clear</button><span id="runState" class="pill" style="display:none"></span></div>
+      <div id="judgeResult"></div>
+    </div>
+  </div>
+  <div class="card section"><div class="card-head"><h2>What the model is doing</h2><span class="badge info">Logistic Regression</span></div><div class="panel-body">
+    <div class="muted" style="line-height:1.6">The MVP standardizes the entered features, applies the trained coefficients, converts the score to a probability, then combines model evidence with data completeness to produce a confidence signal. The model is interpretable by design.</div>
+  </div></div>
+</section>
+
+<section id="resources" class="view">
+  <div class="hero"><div><h1>Network Resources</h1><div class="subtitle">Resource-aware planning across Sundara North, Central, East and South.</div></div><div class="actions"><button class="btn primary" id="recalcResources">Recalculate network</button></div></div>
+  <div class="grid">
+    <div class="card"><div class="card-head"><h2>Hospital Capacity</h2><span class="badge med">Network constrained</span></div><div class="panel-body stack" id="hospitalList"></div></div>
+    <div class="card"><div class="card-head"><h2>Staffing Reality</h2><span class="badge high">Transit strike</span></div><div class="panel-body">
+      <div class="resource"><div class="row"><span>Scheduled night staff</span><b>100%</b></div><div class="meter"><i style="width:100%;background:var(--cyan)"></i></div></div>
+      <div class="resource" style="margin-top:14px"><div class="row"><span>Actually reachable</span><b>76%</b></div><div class="meter"><i style="width:76%;background:var(--green)"></i></div></div>
+      <p class="muted" style="font-size:11px;line-height:1.5">The staffing recommendation explicitly applies the case constraint that 24% of incoming night-shift staff cannot reach their assigned hospitals.</p>
+    </div></div>
+  </div>
+</section>
+
+<section id="governance" class="view">
+  <div class="hero"><div><h1>Governance & Audit</h1><div class="subtitle">Life-critical decisions remain under human approval. Every override is traceable.</div></div><button class="btn danger" id="overrideBtn">Open clinician override</button></div>
+  <div class="grid">
+    <div class="card"><div class="card-head"><h2>Current Decision Chain</h2><span class="badge low">Traceable</span></div><div class="panel-body">
+      <div class="audit" id="auditLog"></div>
+    </div></div>
+    <div class="card"><div class="card-head"><h2>Safety Controls</h2></div><div class="panel-body stack">
+      <div><b>1. Human approval</b><div class="muted">Mandatory for every life-critical action.</div></div>
+      <div><b>2. Confidence / abstention</b><div class="muted">Insufficient evidence triggers review rather than false precision.</div></div>
+      <div><b>3. Explainability</b><div class="muted">Major model contributions are exposed to the clinical user.</div></div>
+      <div><b>4. Override + audit</b><div class="muted">The original recommendation is preserved when a clinician overrides it.</div></div>
+      <div><b>5. Monitoring</b><div class="muted">Post-go-live monitoring should check drift, subgroup performance and repeated overrides.</div></div>
+    </div></div>
+  </div>
+</section>
+
+<section id="model" class="view">
+  <div class="hero"><div><h1>Model Card · Prototype</h1><div class="subtitle">Transparent technical summary for judges.</div></div></div>
+  <div class="kpis">
+    <div class="card kpi"><div class="label">MODEL</div><div class="value" style="font-size:21px">Logistic Regression</div><div class="meta">interpretable baseline</div></div>
+    <div class="card kpi"><div class="label">SYNTHETIC RECORDS</div><div class="value">100</div><div class="meta">generated for demo validation</div></div>
+    <div class="card kpi"><div class="label">HOLDOUT AUC</div><div class="value">0.774</div><div class="meta">synthetic holdout only</div></div>
+    <div class="card kpi"><div class="label">HOLDOUT ACCURACY</div><div class="value">0.840</div><div class="meta">synthetic holdout only</div></div>
+  </div>
+  <div class="card"><div class="card-head"><h2>Important limitation</h2><span class="badge high">Not clinically validated</span></div><div class="panel-body" style="line-height:1.7;color:#b9c9d9">
+    This hackathon MVP uses synthetic data and a synthetic deterioration label. The reported metrics demonstrate that a trained model is wired into the prototype; they are not evidence of clinical safety, diagnostic accuracy, or deployment readiness. A production system would require prospective clinical validation, calibration, safety evaluation, privacy/security controls, subgroup analysis, monitoring and formal clinical governance.
+  </div></div>
+</section>
+
+<div class="footer-note">Sundara Clinical AI Command · Hackathon simulation · Synthetic data only · Decision-support prototype, not medical advice or a real-world clinical system.</div>
+</div>
+</main>
+</div>
+
+<div class="detail" id="detail">
+  <div class="detailhead"><div><b id="detailTitle">Patient detail</b><div class="muted" id="detailSub"></div></div><button class="btn" id="closeDetail">Close</button></div>
+  <div class="detailbody" id="detailBody"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modalbox">
+    <div class="modalhead"><b>Clinician Override</b><button class="btn" id="closeModal">×</button></div>
+    <div class="modalbody">
+      <div class="alert" style="margin-bottom:13px">Life-critical decisions require clinician approval. This action changes the final displayed decision but preserves the original AI recommendation.</div>
+      <div class="field"><label>Patient</label><select id="overridePatient"></select></div>
+      <div class="field" style="margin-top:12px"><label>Override reason</label><textarea id="overrideReason" rows="4" placeholder="Example: bedside assessment indicates higher immediate concern."></textarea></div>
+    </div>
+    <div class="modalfoot"><button class="btn" id="cancelOverride">Cancel</button><button class="btn danger" id="saveOverride">Confirm override</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PATIENTS = [{"patient_id":"P001","case_type":"Burn + smoke","hospital":"Sundara Central","age":"42","acuity":"78.3","resp_rate":"24.1","spo2":"97.0","sbp":"79.4","hr":"85.6","temp":"35.5","gcs":"15.0","worsening_trend":"36.5","data_completeness":"98.2","arrival_min":"9","burn_tbsa_pct":"21.7","smoke_exposure":"1","dengue_flag":"0","platelets":"185.9","comorbidity_index":"93.1","synthetic_label":"0"},{"patient_id":"P002","case_type":"Smoke inhalation","hospital":"Sundara South","age":"74","acuity":"61.7","resp_rate":"19.4","spo2":"94.9","sbp":"109.3","hr":"112.3","temp":"36.8","gcs":"15.0","worsening_trend":"32.2","data_completeness":"90.5","arrival_min":"8","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"166.8","comorbidity_index":"72.9","synthetic_label":"0"},{"patient_id":"P003","case_type":"Trauma","hospital":"Sundara Central","age":"18","acuity":"67.9","resp_rate":"10.0","spo2":"96.1","sbp":"76.2","hr":"100.8","temp":"36.9","gcs":"15.0","worsening_trend":"63.0","data_completeness":"90.6","arrival_min":"62","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"196.5","comorbidity_index":"27.3","synthetic_label":"0"},{"patient_id":"P004","case_type":"Burn + smoke","hospital":"Sundara East","age":"78","acuity":"65.4","resp_rate":"24.3","spo2":"91.2","sbp":"86.1","hr":"60.5","temp":"37.6","gcs":"14.1","worsening_trend":"16.7","data_completeness":"98.9","arrival_min":"66","burn_tbsa_pct":"27.3","smoke_exposure":"1","dengue_flag":"0","platelets":"178.0","comorbidity_index":"20.2","synthetic_label":"0"},{"patient_id":"P005","case_type":"Dengue","hospital":"Sundara Central","age":"54","acuity":"73.4","resp_rate":"34.1","spo2":"93.3","sbp":"143.3","hr":"106.3","temp":"38.9","gcs":"12.5","worsening_trend":"61.0","data_completeness":"88.3","arrival_min":"10","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"148.5","comorbidity_index":"26.9","synthetic_label":"0"},{"patient_id":"P006","case_type":"Trauma","hospital":"Sundara Central","age":"27","acuity":"90.5","resp_rate":"11.3","spo2":"94.8","sbp":"133.9","hr":"84.4","temp":"37.6","gcs":"12.0","worsening_trend":"54.4","data_completeness":"80.2","arrival_min":"88","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"190.1","comorbidity_index":"47.7","synthetic_label":"0"},{"patient_id":"P007","case_type":"Burn + smoke","hospital":"Sundara South","age":"38","acuity":"69.4","resp_rate":"28.0","spo2":"97.3","sbp":"101.6","hr":"121.5","temp":"36.8","gcs":"14.6","worsening_trend":"48.6","data_completeness":"84.0","arrival_min":"29","burn_tbsa_pct":"19.7","smoke_exposure":"1","dengue_flag":"0","platelets":"156.7","comorbidity_index":"32.4","synthetic_label":"1"},{"patient_id":"P008","case_type":"Burn + smoke","hospital":"Sundara South","age":"55","acuity":"78.3","resp_rate":"19.7","spo2":"92.4","sbp":"85.9","hr":"83.4","temp":"37.7","gcs":"14.7","worsening_trend":"88.5","data_completeness":"96.6","arrival_min":"28","burn_tbsa_pct":"11.4","smoke_exposure":"1","dengue_flag":"0","platelets":"186.3","comorbidity_index":"25.1","synthetic_label":"0"},{"patient_id":"P009","case_type":"Dengue","hospital":"Sundara Central","age":"39","acuity":"35.2","resp_rate":"21.6","spo2":"96.1","sbp":"70.0","hr":"83.3","temp":"38.8","gcs":"15.0","worsening_trend":"37.7","data_completeness":"89.0","arrival_min":"27","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"72.4","comorbidity_index":"71.7","synthetic_label":"0"},{"patient_id":"P010","case_type":"Smoke inhalation","hospital":"Sundara South","age":"25","acuity":"67.2","resp_rate":"14.6","spo2":"92.9","sbp":"105.1","hr":"106.8","temp":"36.8","gcs":"15.0","worsening_trend":"99.4","data_completeness":"93.1","arrival_min":"41","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"188.4","comorbidity_index":"32.1","synthetic_label":"0"},{"patient_id":"P011","case_type":"Burn","hospital":"Sundara Central","age":"63","acuity":"54.5","resp_rate":"19.7","spo2":"93.5","sbp":"164.4","hr":"111.3","temp":"36.9","gcs":"13.8","worsening_trend":"46.8","data_completeness":"97.0","arrival_min":"16","burn_tbsa_pct":"17.0","smoke_exposure":"0","dengue_flag":"0","platelets":"173.2","comorbidity_index":"92.5","synthetic_label":"0"},{"patient_id":"P012","case_type":"Trauma","hospital":"Sundara East","age":"63","acuity":"48.5","resp_rate":"31.1","spo2":"97.3","sbp":"124.7","hr":"105.0","temp":"38.4","gcs":"11.8","worsening_trend":"22.6","data_completeness":"84.5","arrival_min":"38","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"170.9","comorbidity_index":"37.3","synthetic_label":"0"},{"patient_id":"P013","case_type":"Smoke inhalation","hospital":"Sundara South","age":"26","acuity":"53.9","resp_rate":"26.1","spo2":"86.0","sbp":"104.8","hr":"62.3","temp":"37.6","gcs":"13.4","worsening_trend":"53.6","data_completeness":"98.1","arrival_min":"19","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"172.6","comorbidity_index":"79.6","synthetic_label":"0"},{"patient_id":"P014","case_type":"Trauma","hospital":"Sundara Central","age":"37","acuity":"62.7","resp_rate":"34.1","spo2":"88.8","sbp":"125.3","hr":"106.8","temp":"38.4","gcs":"14.4","worsening_trend":"27.2","data_completeness":"93.5","arrival_min":"4","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"175.4","comorbidity_index":"43.9","synthetic_label":"0"},{"patient_id":"P015","case_type":"Smoke inhalation","hospital":"Sundara East","age":"34","acuity":"82.7","resp_rate":"30.2","spo2":"88.1","sbp":"84.8","hr":"75.3","temp":"37.8","gcs":"13.6","worsening_trend":"34.7","data_completeness":"74.2","arrival_min":"33","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"173.2","comorbidity_index":"59.1","synthetic_label":"1"},{"patient_id":"P016","case_type":"Dengue","hospital":"Sundara Central","age":"62","acuity":"46.8","resp_rate":"25.1","spo2":"84.7","sbp":"110.1","hr":"100.7","temp":"38.5","gcs":"13.0","worsening_trend":"61.1","data_completeness":"100.0","arrival_min":"61","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"109.4","comorbidity_index":"16.9","synthetic_label":"0"},{"patient_id":"P017","case_type":"Smoke inhalation","hospital":"Sundara North","age":"67","acuity":"68.5","resp_rate":"34.2","spo2":"91.3","sbp":"118.0","hr":"67.5","temp":"36.8","gcs":"14.5","worsening_trend":"64.8","data_completeness":"83.0","arrival_min":"69","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"148.8","comorbidity_index":"13.7","synthetic_label":"0"},{"patient_id":"P018","case_type":"Dengue","hospital":"Sundara North","age":"67","acuity":"60.3","resp_rate":"25.1","spo2":"97.0","sbp":"114.3","hr":"104.9","temp":"37.8","gcs":"13.1","worsening_trend":"37.7","data_completeness":"69.1","arrival_min":"32","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"84.9","comorbidity_index":"46.5","synthetic_label":"0"},{"patient_id":"P019","case_type":"Trauma","hospital":"Sundara Central","age":"81","acuity":"62.8","resp_rate":"27.8","spo2":"92.9","sbp":"131.8","hr":"79.9","temp":"37.6","gcs":"12.9","worsening_trend":"74.7","data_completeness":"76.5","arrival_min":"29","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"173.2","comorbidity_index":"59.7","synthetic_label":"0"},{"patient_id":"P020","case_type":"Smoke inhalation","hospital":"Sundara South","age":"70","acuity":"84.0","resp_rate":"19.9","spo2":"94.8","sbp":"122.9","hr":"70.3","temp":"36.6","gcs":"14.6","worsening_trend":"78.6","data_completeness":"76.7","arrival_min":"71","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"186.8","comorbidity_index":"36.0","synthetic_label":"0"},{"patient_id":"P021","case_type":"Burn + smoke","hospital":"Sundara North","age":"39","acuity":"76.6","resp_rate":"22.5","spo2":"98.4","sbp":"129.4","hr":"110.3","temp":"36.2","gcs":"13.3","worsening_trend":"85.0","data_completeness":"89.6","arrival_min":"61","burn_tbsa_pct":"41.6","smoke_exposure":"1","dengue_flag":"0","platelets":"159.7","comorbidity_index":"2.8","synthetic_label":"1"},{"patient_id":"P022","case_type":"Burn","hospital":"Sundara Central","age":"25","acuity":"89.4","resp_rate":"17.1","spo2":"99.3","sbp":"102.2","hr":"100.8","temp":"38.5","gcs":"14.4","worsening_trend":"64.2","data_completeness":"85.7","arrival_min":"75","burn_tbsa_pct":"35.0","smoke_exposure":"0","dengue_flag":"0","platelets":"203.9","comorbidity_index":"1.0","synthetic_label":"0"},{"patient_id":"P023","case_type":"Trauma","hospital":"Sundara East","age":"59","acuity":"65.5","resp_rate":"28.9","spo2":"93.7","sbp":"134.0","hr":"83.7","temp":"37.4","gcs":"14.5","worsening_trend":"83.4","data_completeness":"85.0","arrival_min":"82","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"202.4","comorbidity_index":"0.0","synthetic_label":"0"},{"patient_id":"P024","case_type":"Trauma","hospital":"Sundara North","age":"80","acuity":"56.9","resp_rate":"13.8","spo2":"99.4","sbp":"148.6","hr":"125.0","temp":"36.8","gcs":"11.9","worsening_trend":"8.7","data_completeness":"96.4","arrival_min":"74","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"197.3","comorbidity_index":"0.0","synthetic_label":"0"},{"patient_id":"P025","case_type":"Burn + smoke","hospital":"Sundara East","age":"84","acuity":"64.4","resp_rate":"27.5","spo2":"94.4","sbp":"96.6","hr":"87.2","temp":"37.7","gcs":"13.1","worsening_trend":"44.7","data_completeness":"93.1","arrival_min":"85","burn_tbsa_pct":"5.5","smoke_exposure":"1","dengue_flag":"0","platelets":"152.7","comorbidity_index":"37.7","synthetic_label":"0"},{"patient_id":"P026","case_type":"Dengue","hospital":"Sundara Central","age":"33","acuity":"71.9","resp_rate":"20.7","spo2":"90.7","sbp":"98.2","hr":"96.6","temp":"38.9","gcs":"15.0","worsening_trend":"32.1","data_completeness":"92.8","arrival_min":"37","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"170.2","comorbidity_index":"63.1","synthetic_label":"0"},{"patient_id":"P027","case_type":"Smoke inhalation","hospital":"Sundara South","age":"34","acuity":"70.8","resp_rate":"30.2","spo2":"91.6","sbp":"142.7","hr":"101.4","temp":"35.5","gcs":"11.9","worsening_trend":"54.7","data_completeness":"93.9","arrival_min":"35","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"187.3","comorbidity_index":"34.7","synthetic_label":"0"},{"patient_id":"P028","case_type":"Dengue","hospital":"Sundara East","age":"20","acuity":"50.6","resp_rate":"27.3","spo2":"88.1","sbp":"112.2","hr":"83.6","temp":"36.3","gcs":"10.2","worsening_trend":"38.9","data_completeness":"96.4","arrival_min":"29","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"121.8","comorbidity_index":"0.0","synthetic_label":"0"},{"patient_id":"P029","case_type":"Dengue","hospital":"Sundara East","age":"27","acuity":"69.4","resp_rate":"34.7","spo2":"90.4","sbp":"144.1","hr":"105.4","temp":"36.9","gcs":"10.6","worsening_trend":"48.2","data_completeness":"63.7","arrival_min":"21","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"76.9","comorbidity_index":"30.2","synthetic_label":"1"},{"patient_id":"P030","case_type":"Burn + smoke","hospital":"Sundara North","age":"55","acuity":"71.7","resp_rate":"27.1","spo2":"92.6","sbp":"107.1","hr":"85.3","temp":"39.3","gcs":"14.1","worsening_trend":"95.3","data_completeness":"84.6","arrival_min":"68","burn_tbsa_pct":"1.0","smoke_exposure":"1","dengue_flag":"0","platelets":"186.6","comorbidity_index":"30.9","synthetic_label":"1"},{"patient_id":"P031","case_type":"Burn + smoke","hospital":"Sundara Central","age":"55","acuity":"99.0","resp_rate":"11.0","spo2":"97.2","sbp":"145.1","hr":"87.8","temp":"38.1","gcs":"14.1","worsening_trend":"48.1","data_completeness":"62.8","arrival_min":"65","burn_tbsa_pct":"9.4","smoke_exposure":"1","dengue_flag":"0","platelets":"190.0","comorbidity_index":"87.4","synthetic_label":"0"},{"patient_id":"P032","case_type":"Trauma","hospital":"Sundara South","age":"43","acuity":"98.0","resp_rate":"21.5","spo2":"100.0","sbp":"118.6","hr":"123.3","temp":"38.6","gcs":"13.8","worsening_trend":"61.5","data_completeness":"89.4","arrival_min":"72","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"183.2","comorbidity_index":"0.0","synthetic_label":"0"},{"patient_id":"P033","case_type":"Burn","hospital":"Sundara North","age":"39","acuity":"54.3","resp_rate":"13.8","spo2":"88.5","sbp":"121.2","hr":"75.2","temp":"36.7","gcs":"15.0","worsening_trend":"46.7","data_completeness":"88.9","arrival_min":"15","burn_tbsa_pct":"20.7","smoke_exposure":"0","dengue_flag":"0","platelets":"185.2","comorbidity_index":"25.2","synthetic_label":"1"},{"patient_id":"P034","case_type":"Burn","hospital":"Sundara South","age":"74","acuity":"63.4","resp_rate":"18.4","spo2":"95.6","sbp":"147.3","hr":"50.0","temp":"36.7","gcs":"9.2","worsening_trend":"53.7","data_completeness":"100.0","arrival_min":"44","burn_tbsa_pct":"21.2","smoke_exposure":"0","dengue_flag":"0","platelets":"206.5","comorbidity_index":"77.6","synthetic_label":"0"},{"patient_id":"P035","case_type":"Smoke inhalation","hospital":"Sundara Central","age":"49","acuity":"44.6","resp_rate":"32.6","spo2":"89.8","sbp":"108.8","hr":"128.2","temp":"38.2","gcs":"14.7","worsening_trend":"52.1","data_completeness":"100.0","arrival_min":"20","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"202.1","comorbidity_index":"46.2","synthetic_label":"0"},{"patient_id":"P036","case_type":"Dengue","hospital":"Sundara East","age":"72","acuity":"58.5","resp_rate":"26.5","spo2":"95.9","sbp":"97.2","hr":"147.0","temp":"37.9","gcs":"15.0","worsening_trend":"62.3","data_completeness":"91.4","arrival_min":"81","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"20.0","comorbidity_index":"49.1","synthetic_label":"0"},{"patient_id":"P037","case_type":"Dengue","hospital":"Sundara East","age":"83","acuity":"73.0","resp_rate":"17.1","spo2":"93.5","sbp":"107.0","hr":"87.9","temp":"38.3","gcs":"12.0","worsening_trend":"78.8","data_completeness":"83.0","arrival_min":"24","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"20.0","comorbidity_index":"37.9","synthetic_label":"0"},{"patient_id":"P038","case_type":"Smoke inhalation","hospital":"Sundara Central","age":"39","acuity":"87.3","resp_rate":"14.9","spo2":"86.7","sbp":"125.0","hr":"57.3","temp":"37.6","gcs":"13.3","worsening_trend":"89.9","data_completeness":"94.8","arrival_min":"13","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"177.0","comorbidity_index":"43.2","synthetic_label":"0"},{"patient_id":"P039","case_type":"Dengue","hospital":"Sundara Central","age":"31","acuity":"56.3","resp_rate":"22.2","spo2":"97.7","sbp":"84.7","hr":"89.8","temp":"38.1","gcs":"12.6","worsening_trend":"59.1","data_completeness":"82.7","arrival_min":"51","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"107.7","comorbidity_index":"54.4","synthetic_label":"0"},{"patient_id":"P040","case_type":"Burn + smoke","hospital":"Sundara East","age":"82","acuity":"57.5","resp_rate":"13.5","spo2":"91.6","sbp":"128.7","hr":"90.3","temp":"38.0","gcs":"12.4","worsening_trend":"65.6","data_completeness":"89.0","arrival_min":"79","burn_tbsa_pct":"3.2","smoke_exposure":"1","dengue_flag":"0","platelets":"181.7","comorbidity_index":"14.8","synthetic_label":"0"},{"patient_id":"P041","case_type":"Smoke inhalation","hospital":"Sundara North","age":"61","acuity":"33.6","resp_rate":"17.3","spo2":"91.9","sbp":"105.2","hr":"92.2","temp":"38.6","gcs":"13.4","worsening_trend":"25.5","data_completeness":"100.0","arrival_min":"83","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"202.5","comorbidity_index":"57.0","synthetic_label":"0"},{"patient_id":"P042","case_type":"Trauma","hospital":"Sundara East","age":"37","acuity":"65.4","resp_rate":"24.2","spo2":"89.7","sbp":"139.0","hr":"73.7","temp":"38.6","gcs":"15.0","worsening_trend":"50.0","data_completeness":"82.3","arrival_min":"8","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"160.4","comorbidity_index":"0.7","synthetic_label":"0"},{"patient_id":"P043","case_type":"Burn + smoke","hospital":"Sundara North","age":"60","acuity":"51.0","resp_rate":"30.1","spo2":"91.4","sbp":"70.0","hr":"107.6","temp":"36.2","gcs":"15.0","worsening_trend":"73.6","data_completeness":"98.7","arrival_min":"29","burn_tbsa_pct":"23.1","smoke_exposure":"1","dengue_flag":"0","platelets":"186.1","comorbidity_index":"43.2","synthetic_label":"0"},{"patient_id":"P044","case_type":"Burn","hospital":"Sundara East","age":"53","acuity":"59.5","resp_rate":"26.3","spo2":"95.7","sbp":"100.3","hr":"106.5","temp":"35.6","gcs":"13.4","worsening_trend":"71.9","data_completeness":"97.1","arrival_min":"13","burn_tbsa_pct":"15.6","smoke_exposure":"0","dengue_flag":"0","platelets":"163.5","comorbidity_index":"39.5","synthetic_label":"0"},{"patient_id":"P045","case_type":"Trauma","hospital":"Sundara East","age":"79","acuity":"54.0","resp_rate":"10.0","spo2":"93.2","sbp":"82.3","hr":"66.1","temp":"38.8","gcs":"15.0","worsening_trend":"56.9","data_completeness":"77.5","arrival_min":"28","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"167.9","comorbidity_index":"19.6","synthetic_label":"0"},{"patient_id":"P046","case_type":"Trauma","hospital":"Sundara North","age":"35","acuity":"66.5","resp_rate":"24.1","spo2":"95.3","sbp":"99.5","hr":"110.0","temp":"39.0","gcs":"14.1","worsening_trend":"72.4","data_completeness":"100.0","arrival_min":"48","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"206.6","comorbidity_index":"34.4","synthetic_label":"1"},{"patient_id":"P047","case_type":"Burn","hospital":"Sundara South","age":"85","acuity":"39.9","resp_rate":"22.5","spo2":"95.4","sbp":"121.0","hr":"137.1","temp":"36.8","gcs":"15.0","worsening_trend":"63.3","data_completeness":"97.4","arrival_min":"25","burn_tbsa_pct":"14.4","smoke_exposure":"0","dengue_flag":"0","platelets":"170.2","comorbidity_index":"19.4","synthetic_label":"0"},{"patient_id":"P048","case_type":"Burn","hospital":"Sundara Central","age":"81","acuity":"44.5","resp_rate":"24.9","spo2":"99.3","sbp":"112.4","hr":"99.4","temp":"35.9","gcs":"13.8","worsening_trend":"79.6","data_completeness":"90.2","arrival_min":"6","burn_tbsa_pct":"24.5","smoke_exposure":"0","dengue_flag":"0","platelets":"188.3","comorbidity_index":"8.2","synthetic_label":"0"},{"patient_id":"P049","case_type":"Burn + smoke","hospital":"Sundara South","age":"30","acuity":"99.0","resp_rate":"33.3","spo2":"92.6","sbp":"110.9","hr":"89.3","temp":"37.9","gcs":"14.2","worsening_trend":"58.7","data_completeness":"79.9","arrival_min":"46","burn_tbsa_pct":"36.3","smoke_exposure":"1","dengue_flag":"0","platelets":"146.3","comorbidity_index":"26.2","synthetic_label":"0"},{"patient_id":"P050","case_type":"Dengue","hospital":"Sundara North","age":"29","acuity":"47.4","resp_rate":"10.0","spo2":"88.1","sbp":"112.8","hr":"93.2","temp":"38.7","gcs":"14.7","worsening_trend":"43.8","data_completeness":"78.7","arrival_min":"4","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"143.0","comorbidity_index":"7.4","synthetic_label":"0"},{"patient_id":"P051","case_type":"Dengue","hospital":"Sundara North","age":"54","acuity":"50.5","resp_rate":"17.9","spo2":"98.3","sbp":"120.1","hr":"108.3","temp":"39.6","gcs":"15.0","worsening_trend":"59.7","data_completeness":"82.5","arrival_min":"20","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"34.1","comorbidity_index":"43.1","synthetic_label":"0"},{"patient_id":"P052","case_type":"Dengue","hospital":"Sundara Central","age":"21","acuity":"97.4","resp_rate":"26.1","spo2":"92.7","sbp":"95.8","hr":"61.4","temp":"38.3","gcs":"15.0","worsening_trend":"0.0","data_completeness":"95.5","arrival_min":"0","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"75.2","comorbidity_index":"6.2","synthetic_label":"0"},{"patient_id":"P053","case_type":"Burn + smoke","hospital":"Sundara North","age":"38","acuity":"99.0","resp_rate":"10.9","spo2":"98.5","sbp":"130.1","hr":"99.3","temp":"37.4","gcs":"12.7","worsening_trend":"60.8","data_completeness":"77.5","arrival_min":"7","burn_tbsa_pct":"31.8","smoke_exposure":"1","dengue_flag":"0","platelets":"190.4","comorbidity_index":"52.8","synthetic_label":"0"},{"patient_id":"P054","case_type":"Burn + smoke","hospital":"Sundara Central","age":"47","acuity":"49.3","resp_rate":"32.3","spo2":"95.5","sbp":"129.3","hr":"88.2","temp":"36.9","gcs":"15.0","worsening_trend":"0.0","data_completeness":"94.3","arrival_min":"39","burn_tbsa_pct":"6.4","smoke_exposure":"1","dengue_flag":"0","platelets":"154.6","comorbidity_index":"5.5","synthetic_label":"0"},{"patient_id":"P055","case_type":"Burn + smoke","hospital":"Sundara East","age":"83","acuity":"62.1","resp_rate":"24.6","spo2":"93.5","sbp":"123.7","hr":"133.0","temp":"37.8","gcs":"13.3","worsening_trend":"12.4","data_completeness":"74.1","arrival_min":"77","burn_tbsa_pct":"3.8","smoke_exposure":"1","dengue_flag":"0","platelets":"201.3","comorbidity_index":"20.8","synthetic_label":"0"},{"patient_id":"P056","case_type":"Burn + smoke","hospital":"Sundara North","age":"85","acuity":"73.5","resp_rate":"27.9","spo2":"95.4","sbp":"127.1","hr":"92.5","temp":"37.5","gcs":"13.1","worsening_trend":"62.4","data_completeness":"86.6","arrival_min":"70","burn_tbsa_pct":"12.1","smoke_exposure":"1","dengue_flag":"0","platelets":"174.2","comorbidity_index":"19.4","synthetic_label":"0"},{"patient_id":"P057","case_type":"Smoke inhalation","hospital":"Sundara East","age":"28","acuity":"95.7","resp_rate":"18.0","spo2":"100.0","sbp":"121.9","hr":"129.4","temp":"36.8","gcs":"15.0","worsening_trend":"63.0","data_completeness":"90.3","arrival_min":"8","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"176.3","comorbidity_index":"68.1","synthetic_label":"0"},{"patient_id":"P058","case_type":"Smoke inhalation","hospital":"Sundara North","age":"78","acuity":"52.2","resp_rate":"27.7","spo2":"100.0","sbp":"156.7","hr":"73.9","temp":"39.8","gcs":"14.1","worsening_trend":"25.3","data_completeness":"100.0","arrival_min":"3","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"171.2","comorbidity_index":"43.3","synthetic_label":"0"},{"patient_id":"P059","case_type":"Dengue","hospital":"Sundara North","age":"24","acuity":"64.1","resp_rate":"29.5","spo2":"94.3","sbp":"114.3","hr":"107.7","temp":"39.6","gcs":"14.5","worsening_trend":"35.6","data_completeness":"72.5","arrival_min":"30","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"93.7","comorbidity_index":"29.7","synthetic_label":"0"},{"patient_id":"P060","case_type":"Dengue","hospital":"Sundara East","age":"68","acuity":"80.4","resp_rate":"23.6","spo2":"94.6","sbp":"109.9","hr":"102.4","temp":"38.9","gcs":"14.0","worsening_trend":"83.5","data_completeness":"100.0","arrival_min":"59","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"20.0","comorbidity_index":"47.5","synthetic_label":"1"},{"patient_id":"P061","case_type":"Burn + smoke","hospital":"Sundara South","age":"75","acuity":"75.0","resp_rate":"23.6","spo2":"98.3","sbp":"100.9","hr":"78.6","temp":"36.9","gcs":"14.6","worsening_trend":"40.9","data_completeness":"90.8","arrival_min":"67","burn_tbsa_pct":"9.9","smoke_exposure":"1","dengue_flag":"0","platelets":"184.6","comorbidity_index":"0.0","synthetic_label":"0"},{"patient_id":"P062","case_type":"Smoke inhalation","hospital":"Sundara North","age":"78","acuity":"62.0","resp_rate":"23.9","spo2":"90.6","sbp":"95.4","hr":"99.5","temp":"38.7","gcs":"14.8","worsening_trend":"100.0","data_completeness":"93.9","arrival_min":"74","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"191.7","comorbidity_index":"33.9","synthetic_label":"1"},{"patient_id":"P063","case_type":"Smoke inhalation","hospital":"Sundara Central","age":"33","acuity":"65.9","resp_rate":"16.0","spo2":"95.3","sbp":"91.1","hr":"120.3","temp":"38.4","gcs":"10.5","worsening_trend":"52.0","data_completeness":"90.4","arrival_min":"31","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"179.8","comorbidity_index":"84.9","synthetic_label":"0"},{"patient_id":"P064","case_type":"Burn + smoke","hospital":"Sundara South","age":"78","acuity":"46.0","resp_rate":"21.0","spo2":"93.9","sbp":"98.2","hr":"89.5","temp":"38.2","gcs":"15.0","worsening_trend":"61.4","data_completeness":"94.3","arrival_min":"15","burn_tbsa_pct":"20.0","smoke_exposure":"1","dengue_flag":"0","platelets":"189.2","comorbidity_index":"38.3","synthetic_label":"0"},{"patient_id":"P065","case_type":"Smoke inhalation","hospital":"Sundara South","age":"25","acuity":"64.2","resp_rate":"20.9","spo2":"95.3","sbp":"114.6","hr":"62.2","temp":"39.0","gcs":"12.2","worsening_trend":"89.2","data_completeness":"87.2","arrival_min":"2","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"172.5","comorbidity_index":"36.7","synthetic_label":"0"},{"patient_id":"P066","case_type":"Smoke inhalation","hospital":"Sundara East","age":"53","acuity":"63.7","resp_rate":"24.7","spo2":"90.7","sbp":"122.7","hr":"95.6","temp":"38.4","gcs":"11.4","worsening_trend":"55.0","data_completeness":"100.0","arrival_min":"13","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"220.1","comorbidity_index":"48.7","synthetic_label":"0"},{"patient_id":"P067","case_type":"Smoke inhalation","hospital":"Sundara Central","age":"49","acuity":"71.7","resp_rate":"29.0","spo2":"87.6","sbp":"117.0","hr":"78.0","temp":"38.5","gcs":"13.9","worsening_trend":"28.9","data_completeness":"83.5","arrival_min":"5","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"151.8","comorbidity_index":"57.4","synthetic_label":"0"},{"patient_id":"P068","case_type":"Burn","hospital":"Sundara Central","age":"39","acuity":"59.1","resp_rate":"14.6","spo2":"85.7","sbp":"100.7","hr":"89.2","temp":"38.4","gcs":"14.2","worsening_trend":"49.5","data_completeness":"100.0","arrival_min":"78","burn_tbsa_pct":"9.9","smoke_exposure":"0","dengue_flag":"0","platelets":"202.7","comorbidity_index":"0.0","synthetic_label":"0"},{"patient_id":"P069","case_type":"Dengue","hospital":"Sundara East","age":"19","acuity":"75.5","resp_rate":"21.1","spo2":"89.5","sbp":"134.0","hr":"94.4","temp":"38.1","gcs":"12.8","worsening_trend":"51.2","data_completeness":"81.3","arrival_min":"24","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"130.4","comorbidity_index":"0.0","synthetic_label":"1"},{"patient_id":"P070","case_type":"Smoke inhalation","hospital":"Sundara East","age":"70","acuity":"84.2","resp_rate":"32.4","spo2":"92.2","sbp":"130.8","hr":"61.9","temp":"36.0","gcs":"15.0","worsening_trend":"20.6","data_completeness":"88.3","arrival_min":"74","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"164.7","comorbidity_index":"40.3","synthetic_label":"0"},{"patient_id":"P071","case_type":"Dengue","hospital":"Sundara Central","age":"40","acuity":"70.5","resp_rate":"16.8","spo2":"92.8","sbp":"112.8","hr":"63.7","temp":"37.9","gcs":"11.6","worsening_trend":"46.1","data_completeness":"76.1","arrival_min":"50","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"95.9","comorbidity_index":"17.1","synthetic_label":"0"},{"patient_id":"P072","case_type":"Burn","hospital":"Sundara North","age":"62","acuity":"73.6","resp_rate":"16.2","spo2":"100.0","sbp":"102.9","hr":"105.6","temp":"37.2","gcs":"13.3","worsening_trend":"34.9","data_completeness":"94.5","arrival_min":"49","burn_tbsa_pct":"1.0","smoke_exposure":"0","dengue_flag":"0","platelets":"197.9","comorbidity_index":"67.8","synthetic_label":"0"},{"patient_id":"P073","case_type":"Trauma","hospital":"Sundara North","age":"45","acuity":"68.9","resp_rate":"23.4","spo2":"98.4","sbp":"127.0","hr":"85.5","temp":"36.5","gcs":"12.9","worsening_trend":"73.3","data_completeness":"100.0","arrival_min":"41","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"197.5","comorbidity_index":"27.1","synthetic_label":"0"},{"patient_id":"P074","case_type":"Dengue","hospital":"Sundara South","age":"43","acuity":"68.0","resp_rate":"27.9","spo2":"90.2","sbp":"119.8","hr":"50.0","temp":"39.5","gcs":"13.9","worsening_trend":"52.8","data_completeness":"88.1","arrival_min":"74","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"158.6","comorbidity_index":"0.0","synthetic_label":"0"},{"patient_id":"P075","case_type":"Dengue","hospital":"Sundara Central","age":"78","acuity":"56.5","resp_rate":"22.1","spo2":"95.4","sbp":"87.0","hr":"111.7","temp":"39.5","gcs":"14.5","worsening_trend":"45.5","data_completeness":"86.6","arrival_min":"3","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"70.8","comorbidity_index":"3.3","synthetic_label":"0"},{"patient_id":"P076","case_type":"Burn","hospital":"Sundara Central","age":"24","acuity":"73.1","resp_rate":"31.3","spo2":"92.4","sbp":"114.6","hr":"101.4","temp":"39.2","gcs":"12.2","worsening_trend":"49.6","data_completeness":"75.6","arrival_min":"8","burn_tbsa_pct":"29.9","smoke_exposure":"0","dengue_flag":"0","platelets":"176.2","comorbidity_index":"0.0","synthetic_label":"1"},{"patient_id":"P077","case_type":"Burn","hospital":"Sundara Central","age":"68","acuity":"66.4","resp_rate":"28.0","spo2":"92.9","sbp":"121.2","hr":"81.7","temp":"38.1","gcs":"15.0","worsening_trend":"57.1","data_completeness":"86.2","arrival_min":"38","burn_tbsa_pct":"21.1","smoke_exposure":"0","dengue_flag":"0","platelets":"187.0","comorbidity_index":"29.1","synthetic_label":"0"},{"patient_id":"P078","case_type":"Burn + smoke","hospital":"Sundara South","age":"68","acuity":"99.0","resp_rate":"27.9","spo2":"94.7","sbp":"98.0","hr":"69.7","temp":"39.2","gcs":"14.1","worsening_trend":"66.2","data_completeness":"69.9","arrival_min":"35","burn_tbsa_pct":"24.8","smoke_exposure":"1","dengue_flag":"0","platelets":"205.2","comorbidity_index":"30.3","synthetic_label":"1"},{"patient_id":"P079","case_type":"Smoke inhalation","hospital":"Sundara North","age":"43","acuity":"93.2","resp_rate":"25.9","spo2":"96.5","sbp":"119.8","hr":"112.7","temp":"37.8","gcs":"10.6","worsening_trend":"29.0","data_completeness":"78.0","arrival_min":"49","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"183.3","comorbidity_index":"24.4","synthetic_label":"0"},{"patient_id":"P080","case_type":"Burn + smoke","hospital":"Sundara North","age":"35","acuity":"74.2","resp_rate":"38.3","spo2":"92.6","sbp":"86.9","hr":"103.0","temp":"38.0","gcs":"10.5","worsening_trend":"28.0","data_completeness":"91.7","arrival_min":"67","burn_tbsa_pct":"22.2","smoke_exposure":"1","dengue_flag":"0","platelets":"163.6","comorbidity_index":"62.0","synthetic_label":"1"},{"patient_id":"P081","case_type":"Burn + smoke","hospital":"Sundara Central","age":"18","acuity":"55.8","resp_rate":"20.6","spo2":"98.3","sbp":"142.7","hr":"143.7","temp":"36.7","gcs":"14.0","worsening_trend":"77.4","data_completeness":"100.0","arrival_min":"53","burn_tbsa_pct":"24.3","smoke_exposure":"1","dengue_flag":"0","platelets":"194.8","comorbidity_index":"65.0","synthetic_label":"0"},{"patient_id":"P082","case_type":"Burn","hospital":"Sundara Central","age":"81","acuity":"50.2","resp_rate":"10.0","spo2":"89.4","sbp":"141.0","hr":"104.4","temp":"38.2","gcs":"13.6","worsening_trend":"42.5","data_completeness":"100.0","arrival_min":"23","burn_tbsa_pct":"11.2","smoke_exposure":"0","dengue_flag":"0","platelets":"196.6","comorbidity_index":"30.7","synthetic_label":"0"},{"patient_id":"P083","case_type":"Trauma","hospital":"Sundara East","age":"82","acuity":"87.1","resp_rate":"33.2","spo2":"94.0","sbp":"110.9","hr":"103.8","temp":"37.9","gcs":"13.8","worsening_trend":"19.4","data_completeness":"82.0","arrival_min":"29","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"191.8","comorbidity_index":"0.0","synthetic_label":"0"},{"patient_id":"P084","case_type":"Dengue","hospital":"Sundara Central","age":"34","acuity":"72.2","resp_rate":"18.8","spo2":"100.0","sbp":"123.3","hr":"92.7","temp":"36.5","gcs":"13.9","worsening_trend":"62.2","data_completeness":"100.0","arrival_min":"68","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"138.4","comorbidity_index":"50.4","synthetic_label":"0"},{"patient_id":"P085","case_type":"Dengue","hospital":"Sundara Central","age":"20","acuity":"75.7","resp_rate":"22.8","spo2":"94.9","sbp":"70.0","hr":"112.3","temp":"37.7","gcs":"14.4","worsening_trend":"62.7","data_completeness":"91.9","arrival_min":"18","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"20.5","comorbidity_index":"48.9","synthetic_label":"0"},{"patient_id":"P086","case_type":"Dengue","hospital":"Sundara South","age":"26","acuity":"40.1","resp_rate":"31.2","spo2":"99.7","sbp":"92.9","hr":"108.5","temp":"37.7","gcs":"15.0","worsening_trend":"16.8","data_completeness":"87.2","arrival_min":"45","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"56.6","comorbidity_index":"42.7","synthetic_label":"0"},{"patient_id":"P087","case_type":"Burn + smoke","hospital":"Sundara North","age":"22","acuity":"82.8","resp_rate":"10.8","spo2":"94.4","sbp":"110.1","hr":"121.0","temp":"39.6","gcs":"12.0","worsening_trend":"57.3","data_completeness":"94.2","arrival_min":"49","burn_tbsa_pct":"5.2","smoke_exposure":"1","dengue_flag":"0","platelets":"164.4","comorbidity_index":"59.5","synthetic_label":"0"},{"patient_id":"P088","case_type":"Smoke inhalation","hospital":"Sundara East","age":"74","acuity":"75.3","resp_rate":"13.2","spo2":"96.3","sbp":"94.6","hr":"85.6","temp":"38.7","gcs":"11.9","worsening_trend":"68.9","data_completeness":"89.7","arrival_min":"68","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"150.6","comorbidity_index":"5.9","synthetic_label":"0"},{"patient_id":"P089","case_type":"Dengue","hospital":"Sundara East","age":"78","acuity":"50.2","resp_rate":"10.8","spo2":"93.8","sbp":"130.3","hr":"87.3","temp":"37.8","gcs":"12.0","worsening_trend":"60.6","data_completeness":"90.3","arrival_min":"65","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"123.5","comorbidity_index":"85.2","synthetic_label":"0"},{"patient_id":"P090","case_type":"Smoke inhalation","hospital":"Sundara Central","age":"28","acuity":"60.5","resp_rate":"16.4","spo2":"93.3","sbp":"155.9","hr":"86.4","temp":"38.0","gcs":"14.5","worsening_trend":"66.5","data_completeness":"84.1","arrival_min":"42","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"178.5","comorbidity_index":"11.0","synthetic_label":"0"},{"patient_id":"P091","case_type":"Dengue","hospital":"Sundara South","age":"68","acuity":"72.2","resp_rate":"25.1","spo2":"90.9","sbp":"92.5","hr":"111.8","temp":"37.8","gcs":"15.0","worsening_trend":"19.7","data_completeness":"72.2","arrival_min":"28","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"126.1","comorbidity_index":"53.7","synthetic_label":"0"},{"patient_id":"P092","case_type":"Burn + smoke","hospital":"Sundara Central","age":"30","acuity":"68.8","resp_rate":"25.7","spo2":"95.7","sbp":"99.3","hr":"126.0","temp":"37.6","gcs":"13.2","worsening_trend":"59.6","data_completeness":"70.5","arrival_min":"33","burn_tbsa_pct":"22.7","smoke_exposure":"1","dengue_flag":"0","platelets":"126.8","comorbidity_index":"0.0","synthetic_label":"0"},{"patient_id":"P093","case_type":"Smoke inhalation","hospital":"Sundara South","age":"42","acuity":"63.3","resp_rate":"23.9","spo2":"90.6","sbp":"120.7","hr":"86.8","temp":"36.7","gcs":"9.5","worsening_trend":"45.0","data_completeness":"96.8","arrival_min":"37","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"157.5","comorbidity_index":"11.7","synthetic_label":"1"},{"patient_id":"P094","case_type":"Burn","hospital":"Sundara Central","age":"58","acuity":"66.3","resp_rate":"12.1","spo2":"96.7","sbp":"148.2","hr":"87.5","temp":"37.6","gcs":"10.9","worsening_trend":"40.9","data_completeness":"85.7","arrival_min":"19","burn_tbsa_pct":"32.5","smoke_exposure":"0","dengue_flag":"0","platelets":"200.2","comorbidity_index":"72.9","synthetic_label":"0"},{"patient_id":"P095","case_type":"Burn","hospital":"Sundara East","age":"66","acuity":"64.0","resp_rate":"10.0","spo2":"98.3","sbp":"91.6","hr":"102.3","temp":"37.1","gcs":"12.5","worsening_trend":"72.0","data_completeness":"81.8","arrival_min":"56","burn_tbsa_pct":"29.8","smoke_exposure":"0","dengue_flag":"0","platelets":"168.0","comorbidity_index":"28.5","synthetic_label":"0"},{"patient_id":"P096","case_type":"Smoke inhalation","hospital":"Sundara East","age":"77","acuity":"70.4","resp_rate":"22.4","spo2":"95.5","sbp":"121.0","hr":"91.1","temp":"36.5","gcs":"13.0","worsening_trend":"86.0","data_completeness":"89.1","arrival_min":"18","burn_tbsa_pct":"0.0","smoke_exposure":"1","dengue_flag":"0","platelets":"186.5","comorbidity_index":"56.0","synthetic_label":"1"},{"patient_id":"P097","case_type":"Burn","hospital":"Sundara South","age":"21","acuity":"91.5","resp_rate":"18.7","spo2":"92.9","sbp":"152.4","hr":"115.0","temp":"38.3","gcs":"13.3","worsening_trend":"93.3","data_completeness":"98.5","arrival_min":"59","burn_tbsa_pct":"33.8","smoke_exposure":"0","dengue_flag":"0","platelets":"155.0","comorbidity_index":"40.9","synthetic_label":"1"},{"patient_id":"P098","case_type":"Dengue","hospital":"Sundara Central","age":"31","acuity":"26.9","resp_rate":"25.2","spo2":"95.8","sbp":"83.0","hr":"51.0","temp":"38.2","gcs":"14.1","worsening_trend":"82.2","data_completeness":"91.2","arrival_min":"68","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"81.3","comorbidity_index":"32.4","synthetic_label":"0"},{"patient_id":"P099","case_type":"Dengue","hospital":"Sundara Central","age":"37","acuity":"64.2","resp_rate":"26.9","spo2":"92.8","sbp":"90.4","hr":"79.5","temp":"36.0","gcs":"13.4","worsening_trend":"49.5","data_completeness":"81.1","arrival_min":"87","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"1","platelets":"58.5","comorbidity_index":"69.1","synthetic_label":"0"},{"patient_id":"P100","case_type":"Trauma","hospital":"Sundara North","age":"39","acuity":"70.8","resp_rate":"23.0","spo2":"97.7","sbp":"107.5","hr":"80.4","temp":"37.7","gcs":"15.0","worsening_trend":"60.1","data_completeness":"100.0","arrival_min":"10","burn_tbsa_pct":"0.0","smoke_exposure":"0","dengue_flag":"0","platelets":"185.2","comorbidity_index":"29.1","synthetic_label":"0"}];
+const PARAMS = {"features":["acuity","rr","spo2","sbp","hr","temp","gcs","trend","tbsa","smoke","dengue","plate","comorb"],"mean":[66.91291272336717,22.569242654066283,94.15085974942151,112.11722714114046,94.47276879129078,37.83157751075029,13.531237226683935,54.37440752905536,6.72307758086021,0.44,0.24,158.69833542051467,34.695799545392674],"scale":[15.192486271034474,6.558770743439385,3.7020678867368693,19.61462597798251,19.965808969938053,1.0118012516249022,1.387605523925143,20.450108285009637,11.337024659337109,0.49638694583963433,0.4270831300812525,47.359581666749584,23.923509277713244],"coef":[0.33242586433538834,0.5656895716334304,-0.38568031561715754,-0.20590820080767888,0.09872159802534679,0.13144741290915476,-0.2314061299266441,0.9014280202812126,0.2112190606093574,0.18751717831399364,-0.4651744989733963,-0.10801578650818902,-0.15037146740438495],"intercept":-2.163358906117448,"holdout_auc":0.7738095238095237,"holdout_accuracy":0.84};
+const state = {time:0,sort:"risk",audit:[],lastResult:null};
+
+function $(id){return document.getElementById(id)}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove("show"),2300)}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function sigmoid(x){return 1/(1+Math.exp(-x))}
+function calcModel(v){
+  const f=[v.acuity,v.rr,v.spo2,v.sbp,v.hr,v.temp,v.gcs,v.trend,v.tbsa,v.smoke,v.dengue,v.plate,v.comorb];
+  let z=PARAMS.intercept;
+  const contrib=[];
+  for(let i=0;i<f.length;i++){
+    const c=PARAMS.coef[i]*(f[i]-PARAMS.mean[i])/PARAMS.scale[i];
+    z+=c; contrib.push({name:PARAMS.features[i],value:f[i],impact:c});
+  }
+  const p=sigmoid(z);
+  const completeness=clamp(Number(v.completeness ?? 100),0,100);
+  const rangeOK=[v.rr,v.spo2,v.sbp,v.hr,v.temp,v.gcs].every(Number.isFinite);
+  const confidence=clamp(Math.round((0.45+0.55*completeness/100)*(rangeOK?1:.78)*100),0,100);
+  return {p,risk:Math.round(p*100),confidence,contrib};
+}
+function rationale(p){
+  const reasons=[];
+  if(p.worsening_trend>=65) reasons.push("worsening trend");
+  if(p.spo2<92) reasons.push("low SpO₂");
+  if(p.rr>28) reasons.push("respiratory stress");
+  if(p.sbp<95) reasons.push("low systolic BP");
+  if(p.gcs<14.5) reasons.push("reduced GCS");
+  if(p.burn_tbsa_pct>=20) reasons.push("significant burn burden");
+  if(p.smoke_exposure==1) reasons.push("smoke exposure");
+  if(p.dengue_flag==1) reasons.push("dengue risk context");
+  return reasons.slice(0,3).join(" · ") || "No dominant single signal";
+}
+function riskBadge(r){return r>=70?'<span class="badge high">High</span>':r>=45?'<span class="badge med">Watch</span>':'<span class="badge low">Lower</span>'}
+function buildQueue(){
+  const rows=PATIENTS.map(p=>{
+    const v={acuity:+p.acuity,rr:+p.resp_rate,spo2:+p.spo2,sbp:+p.sbp,hr:+p.hr,temp:+p.temp,gcs:+p.gcs,trend:+p.worsening_trend,tbsa:+p.burn_tbsa_pct,smoke:+p.smoke_exposure,dengue:+p.dengue_flag,plate:+p.platelets,comorb:+p.comorbidity_index,completeness:+p.data_completeness};
+    const m=calcModel(v); return {...p,...m};
+  });
+  rows.sort((a,b)=>state.sort==="risk"?b.risk-a.risk:b.confidence-a.confidence);
+  $("queueBody").innerHTML=rows.slice(0,12).map(p=>`
+    <tr class="patient" data-id="${p.patient_id}">
+      <td><b>${p.patient_id}</b><div class="muted" style="font-size:10px">${p.case_type}</div></td>
+      <td>${p.hospital.replace("Sundara ","")}</td>
+      <td>${riskBadge(p.risk)} <b>${p.risk}%</b></td>
+      <td class="conf"><b>${p.confidence}%</b><div class="bar"><i style="width:${p.confidence}%"></i></div></td>
+      <td class="rationale">${rationale(p)}</td>
+    </tr>`).join("");
+  document.querySelectorAll("tr.patient").forEach(tr=>tr.addEventListener("click",()=>openDetail(tr.dataset.id)));
+}
+function openDetail(id){
+  const p=PATIENTS.find(x=>x.patient_id===id); if(!p)return;
+  const v={acuity:+p.acuity,rr:+p.resp_rate,spo2:+p.spo2,sbp:+p.sbp,hr:+p.hr,temp:+p.temp,gcs:+p.gcs,trend:+p.worsening_trend,tbsa:+p.burn_tbsa_pct,smoke:+p.smoke_exposure,dengue:+p.dengue_flag,plate:+p.platelets,comorb:+p.comorbidity_index,completeness:+p.data_completeness};
+  const m=calcModel(v);
+  $("detailTitle").textContent=`${p.patient_id} · ${p.case_type}`;
+  $("detailSub").textContent=`${p.hospital} · arrival ${p.arrival_min} min`;
+  $("detailBody").innerHTML=`
+    <div class="stack">
+      <div class="scorebox"><div class="muted">Model deterioration risk</div><div class="score">${m.risk}%</div><div>${riskBadge(m.risk)} <span class="badge info">Confidence ${m.confidence}%</span></div></div>
+      <div class="metricgrid">
+        <div class="metric"><small>SpO₂</small><b>${p.spo2}%</b></div><div class="metric"><small>Respiratory rate</small><b>${p.resp_rate}/min</b></div>
+        <div class="metric"><small>SBP</small><b>${p.sbp} mmHg</b></div><div class="metric"><small>Heart rate</small><b>${p.hr}/min</b></div>
+        <div class="metric"><small>GCS</small><b>${p.gcs}</b></div><div class="metric"><small>Trend</small><b>${p.worsening_trend}</b></div>
+        <div class="metric"><small>Burn TBSA</small><b>${p.burn_tbsa_pct}%</b></div><div class="metric"><small>Data completeness</small><b>${p.data_completeness}%</b></div>
+      </div>
+      <div><b>One-line rationale</b><p class="muted">${rationale(p)}</p></div>
+      <button class="btn danger" onclick="openOverrideFor('${p.patient_id}')">Override this recommendation</button>
+    </div>`;
+  $("detail").classList.add("show");
+}
+function closeDetail(){$("detail").classList.remove("show")}
+function setView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===name));
+  document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+  const labels={overview:"Command Center",judge:"Judge Input",resources:"Resources",governance:"Governance",model:"Model Card"};
+  $("crumb").textContent=labels[name];
+}
+document.querySelectorAll(".navbtn").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+$("closeDetail").onclick=closeDetail;
+
+function scenario(time){
+  state.time=time;
+  document.querySelectorAll(".timecard").forEach(x=>x.classList.toggle("active",+x.dataset.time===time));
+  if(time===0){toast("T+0 loaded: initial surge and current queue");$("scenarioPill").textContent="Scenario: T+0 · Initial surge"}
+  if(time===8){toast("T+8 loaded: confidence stress test");$("scenarioPill").textContent="Scenario: T+8 · Evidence gap"; state.sort="conf"; $("sortRisk").classList.remove("primary");$("sortConf").classList.add("primary");buildQueue()}
+  if(time===14){toast("T+14 loaded: clinician override required");$("scenarioPill").textContent="Scenario: T+14 · Human override";setView("governance");openOverrideFor();}
+}
+document.querySelectorAll(".timecard").forEach(x=>x.addEventListener("click",()=>scenario(+x.dataset.time)));
+$("nextEventBtn").onclick=()=>scenario(state.time===0?8:state.time===8?14:0);
+$("resetBtn").onclick=()=>{state.time=0;state.sort="risk";state.audit=[];renderAudit();buildQueue();setView("overview");toast("Simulation reset")};
+$("sortRisk").onclick=()=>{state.sort="risk";$("sortRisk").classList.add("primary");$("sortConf").classList.remove("primary");buildQueue();toast("Queue sorted by model risk")};
+$("sortConf").onclick=()=>{state.sort="conf";$("sortConf").classList.add("primary");$("sortRisk").classList.remove("primary");buildQueue();toast("Queue sorted by confidence")};
+$("forecastBtn").onclick=()=>{const bump=state.time===8?2:state.time===14?3:0;$("f30").textContent=8+bump;$("f60").textContent=11+bump;$("f120").textContent=14+bump;toast("Forecast refreshed from current scenario")};
+
+const fields=[
+["case_type","Case type","select",["Burn + smoke","Smoke inhalation","Trauma","Dengue deterioration"]],
+["age","Age","number"],["acuity","Current acuity (0–100)","number"],["resp_rate","Respiratory rate","number"],["spo2","SpO₂ (%)","number"],["sbp","Systolic BP","number"],["hr","Heart rate","number"],["temp","Temperature °C","number"],["gcs","GCS","number"],["worsening_trend","Worsening trend (0–100)","number"],["burn_tbsa_pct","Burn TBSA (%)","number"],["platelets","Platelets","number"],["comorbidity_index","Comorbidity index","number"],["data_completeness","Data completeness (%)","number"]
+];
+$("patientForm").innerHTML=fields.map(([id,label,type,opts])=>{
+  let input=type==="select"?`<select id="f_${id}">${opts.map(o=>`<option>${o}</option>`).join("")}</select>`:`<input id="f_${id}" type="${type}" step="any">`;
+  return `<div class="field"><label>${label}</label>${input}</div>`;
+}).join("");
+function setForm(o){
+  fields.forEach(([id])=>{if(o[id]!==undefined)$("f_"+id).value=o[id]});
+}
+setForm({case_type:"Burn + smoke",age:39,acuity:82,resp_rate:32,spo2:87,sbp:91,hr:126,temp:38.8,gcs:14,worsening_trend:82,burn_tbsa_pct:24,platelets:164,comorbidity_index:1,data_completeness:94});
+$("loadStress").onclick=()=>{setForm({case_type:"Burn + smoke",age:39,acuity:82,resp_rate:32,spo2:87,sbp:91,hr:126,temp:38.8,gcs:14,worsening_trend:82,burn_tbsa_pct:24,platelets:164,comorbidity_index:1,data_completeness:94});toast("Stress-test example loaded — click Analyze patient")};
+$("clearForm").onclick=()=>{fields.forEach(([id])=>{const e=$("f_"+id); if(e.tagName==="SELECT")e.selectedIndex=0; else e.value=""});$("judgeResult").innerHTML="";$("runState").style.display="none";toast("Form cleared")};
+$("analyzeBtn").onclick=()=>{
+  const v={acuity:+$("f_acuity").value,rr:+$("f_resp_rate").value,spo2:+$("f_spo2").value,sbp:+$("f_sbp").value,hr:+$("f_hr").value,temp:+$("f_temp").value,gcs:+$("f_gcs").value,trend:+$("f_worsening_trend").value,tbsa:+$("f_burn_tbsa_pct").value,smoke:$("f_case_type").value.includes("Smoke")?1:0,dengue:$("f_case_type").value.includes("Dengue")?1:0,plate:+$("f_platelets").value,comorb:+$("f_comorbidity_index").value,completeness:+$("f_data_completeness").value};
+  const required=["acuity","rr","spo2","sbp","hr","temp","gcs","trend","tbsa","plate","comorb","completeness"];
+  if(required.some(k=>!Number.isFinite(v[k]))){toast("Please complete the clinical fields");return}
+  const m=calcModel(v);state.lastResult={v,m};
+  $("runState").style.display="inline-flex";$("runState").textContent=`✓ Analysis complete · ${new Date().toLocaleTimeString()}`;
+  const top=m.contrib.slice().sort((a,b)=>Math.abs(b.impact)-Math.abs(a.impact)).slice(0,5);
+  $("judgeResult").innerHTML=`
+    <div class="result">
+      <div class="scorebox"><div class="muted">Predicted deterioration risk</div><div class="score">${m.risk}%</div>${riskBadge(m.risk)} <span class="badge ${m.confidence<70?'med':'info'}">Confidence ${m.confidence}%</span><p class="muted">Confidence is reduced when evidence is incomplete; low confidence should trigger clinician review.</p></div>
+      <div class="scorebox"><b>Top model contributions</b><div class="reason-list">${top.map(x=>`<div class="reason"><span>${x.name}</span><b>${x.impact>=0?"+":""}${x.impact.toFixed(2)}</b></div>`).join("")}</div></div>
+    </div>
+    <div class="alert" style="margin-top:12px">⚠ This is a synthetic demonstration. The output is decision support only and must not be used for real patient care.</div>`;
+  toast("Model inference completed");
+};
+
+function populateOverride(preferred){
+  const list=PATIENTS.map(p=>`<option value="${p.patient_id}">${p.patient_id} · ${p.case_type} · ${p.hospital}</option>`).join("");
+  $("overridePatient").innerHTML=list;
+  if(preferred)$("overridePatient").value=preferred;
+}
+function openOverrideFor(id){
+  populateOverride(id);
+  $("overrideReason").value="";
+  $("modal").classList.add("show");
+}
+$("overrideBtn").onclick=()=>openOverrideFor();
+$("closeModal").onclick=$("cancelOverride").onclick=()=>$("modal").classList.remove("show");
+$("saveOverride").onclick=()=>{
+  const id=$("overridePatient").value, reason=$("overrideReason").value.trim();
+  if(!reason){toast("Enter a clinical override reason");return}
+  const p=PATIENTS.find(x=>x.patient_id===id);
+  state.audit.unshift({time:new Date().toLocaleTimeString(),patient:id,action:"Clinician override",reason,original:`AI risk ${calcModel({acuity:+p.acuity,rr:+p.resp_rate,spo2:+p.spo2,sbp:+p.sbp,hr:+p.hr,temp:+p.temp,gcs:+p.gcs,trend:+p.worsening_trend,tbsa:+p.burn_tbsa_pct,smoke:+p.smoke_exposure,dengue:+p.dengue_flag,plate:+p.platelets,comorb:+p.comorbidity_index,completeness:+p.data_completeness}).risk}%`});
+  renderAudit();$("modal").classList.remove("show");setView("governance");toast("Override recorded in audit trail");
+};
+function renderAudit(){
+  $("auditLog").innerHTML=state.audit.length?state.audit.map(a=>`<div class="audititem"><b>${a.action} · ${a.patient}</b><div class="muted" style="margin-top:4px">${a.reason}</div><small>${a.time} · original recommendation preserved (${a.original})</small></div>`).join(""):`<div class="muted">No clinician overrides recorded yet. Use T+14 or “Open clinician override” to demonstrate the workflow.</div>`;
+}
+function resourceList(){
+  const hs=[["North",88,14,5],["Central",96,19,3],["East",91,17,4],["South",97,16,3]];
+  $("hospitalList").innerHTML=hs.map(h=>`<div class="resource"><div class="row"><span>Sundara ${h[0]}</span><b>${h[1]}% ICU · ${h[2]} patients</b></div><div class="meter"><i style="width:${h[1]}%;background:${h[1]>94?'var(--red)':h[1]>90?'var(--amber)':'var(--cyan)'}"></i></div><div class="muted" style="font-size:10px">${h[3]} reachable critical-care staff slots</div></div>`).join("");
+}
+$("recalcResources").onclick=()=>{resourceList();toast("Network resource plan recalculated")};
+
+buildQueue();resourceList();renderAudit();
+</script>
+</body>
+</html>
